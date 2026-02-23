@@ -1,0 +1,13 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ci1
+  description: Node app that displays time - named ci1
+  annotations:
+    github.com/project-slug: BackstageSSPPoC/ci1
+    backstage.io/kubernetes-id: 
+
+spec:
+  type: service
+  owner: development
+  lifecycle: experimental

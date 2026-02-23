@@ -1,0 +1,47 @@
+name: CI-CD-Full-Apply
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-push-deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set lowercase image name
+        run: |
+          IMAGE=$(echo "ghcr.io/backstagessppoc/" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_NAME=$IMAGE" >> $GITHUB_ENV
+
+      - name: Login to GHCR
+        uses: docker/login-action@v2
+        with:
+          registry: ghcr.io
+          username: 
+          password: 
+
+      - name: Build
+        run: docker build -t $IMAGE_NAME: .
+
+      - name: Push
+        run: docker push $IMAGE_NAME:
+
+      - name: Replace Image Tag
+        run: |
+          sed -i "s|IMAGE_TAG||g" k8s_manifest/deployment.yaml
+
+      - name: Setup kubeconfig
+        run: |
+          echo "" | base64 -d > kubeconfig
+          export KUBECONFIG=$PWD/kubeconfig
+
+      - name: Apply
+        run: kubectl apply -f k8s_manifest/
